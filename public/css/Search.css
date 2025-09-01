@@ -1,0 +1,248 @@
+/* ===== Search by Ingredients — Pro UI Redesign (drop-in) ===== */
+:root{
+  --bg:#0e1116;
+  --ink:#e9edf3;
+  --muted:#a9b4c2;
+  --brand:#4f8cff;
+  --brand-600:#3b6ee0;
+  --brand-700:#315cc0;
+  --good:#27ae60;
+  --good-700:#1e8f4e;
+  --warn:#e74c3c;
+  --warn-700:#c0392b;
+  --panel: rgba(255,255,255,.06);
+  --border: rgba(255,255,255,.10);
+  --radius:16px;
+  --radius-sm:12px;
+  --shadow-md: 0 10px 24px rgba(0,0,0,.25);
+  --shadow-lg: 0 18px 46px rgba(0,0,0,.35);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  color:var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+  /* keep your hero image but veil it with gradients */
+  background:
+    radial-gradient(1200px 700px at 12% -10%, rgba(79,140,255,.12), transparent 60%),
+    radial-gradient(1000px 600px at 110% 20%, rgba(39,174,96,.10), transparent 60%),
+    url('https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&auto=format&fit=crop&w=1500&q=80');
+  background-size: cover, cover, cover;
+  background-attachment: fixed, fixed, fixed;
+  background-position: center, center, center;
+  padding: 24px;
+}
+
+/* Glass container */
+.container{
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  background: linear-gradient(180deg, rgba(20,25,34,.72), rgba(20,25,34,.86));
+  border:1px solid var(--border);
+  padding: 28px;
+  border-radius: var(--radius);
+  max-width: 1200px;
+  margin: 0 auto;
+  box-shadow: var(--shadow-lg);
+}
+
+/* === NAV — same pill bar style as index (no HTML changes) === */
+.nav-links{
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.05));
+  border:1px solid var(--border);
+  padding:10px;
+  border-radius:999px;
+  margin-bottom:22px;
+  text-align:center;
+  position: sticky;
+  top: 12px;
+  z-index: 5;
+  box-shadow: var(--shadow-md);
+}
+.nav-links a{
+  color: var(--ink);
+  text-decoration:none;
+  margin:0 6px;
+  padding:10px 14px;
+  border-radius:999px;
+  border:1px solid transparent;
+  font-weight:600;
+  letter-spacing:.2px;
+  display:inline-flex;
+  gap:8px;
+  align-items:center;
+  transition: transform .15s ease, background .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.nav-links a:hover,
+.nav-links a:focus-visible{
+  background: rgba(79,140,255,.14);
+  border-color: rgba(125,161,255,.35);
+  box-shadow: 0 0 0 4px rgba(125,161,255,.18);
+  outline:none;
+  transform: translateY(-1px);
+}
+
+/* Title */
+h1{
+  color:#f6f8fc;
+  font-size: clamp(28px, 3vw, 38px);
+  margin: 6px 0 14px;
+  text-align:center;
+  letter-spacing:.3px;
+}
+h1::after{
+  content:"";
+  display:block;
+  width:80px; height:3px;
+  margin:12px auto 0;
+  border-radius:3px;
+  background: linear-gradient(90deg, var(--brand), var(--good));
+  opacity:.9;
+}
+
+/* Search bar area */
+.search-container{
+  margin: 22px 0 10px;
+  text-align:center;
+}
+#ingredients-input{
+  padding: 12px 14px;
+  width: min(680px, 92%);
+  border:1px solid var(--border);
+  background: rgba(255,255,255,.06);
+  color: var(--ink);
+  border-radius: 12px;
+  font-size:16px;
+  outline:none;
+  transition: box-shadow .2s ease, border-color .2s ease, background .2s ease;
+}
+#ingredients-input::placeholder{ color:#c8d1de; opacity:.7; }
+#ingredients-input:focus{
+  border-color: rgba(125,161,255,.55);
+  box-shadow: 0 0 0 4px rgba(125,161,255,.22);
+  background: rgba(255,255,255,.09);
+}
+
+/* Primary search button (keeps your onclick) */
+button{
+  all: unset;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding: 12px 18px;
+  font-weight:700;
+  font-size:16px;
+  border-radius: 12px;
+  cursor:pointer;
+  user-select:none;
+  border:1px solid rgba(255,255,255,.12);
+  background: linear-gradient(180deg, var(--brand), var(--brand-600));
+  color:#fff;
+  box-shadow: 0 12px 28px rgba(79,140,255,.35);
+  transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+  margin-left: 8px;
+}
+button:hover,
+button:focus-visible{
+  background: linear-gradient(180deg, var(--brand-600), var(--brand-700));
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px rgba(79,140,255,.45);
+  outline:none;
+}
+
+/* Search results cards */
+#search-results{ margin-top: 10px; }
+.recipe-item{
+  border:1px solid var(--border);
+  margin: 16px 0;
+  padding: 18px;
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.035));
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+}
+.recipe-item h2{
+  margin:0 0 8px;
+  font-size: clamp(18px, 2.2vw, 24px);
+  color:#f4f7fb;
+}
+img{
+  max-width: 100%;
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin: 10px 0;
+  display:block;
+  filter: saturate(1.05) contrast(1.02);
+  box-shadow: 0 12px 24px rgba(0,0,0,.28);
+}
+
+/* Ingredients sections */
+.ingredients{
+  margin: 12px 0;
+  background: rgba(255,255,255,.04);
+  border:1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+}
+.ingredients h3{
+  margin: 4px 0 8px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.ingredients ul{ margin:0; padding-left:18px; }
+.used{ color: var(--good); }
+.missed{ color: #ff7979; }
+
+/* Inline action row inside each card (from inline style in your JS) */
+.recipe-item > div[style*="margin-top: 15px"]{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:14px !important;
+}
+
+/* First button (View Details) keeps inline color but gets nicer shape/elevation */
+.recipe-item > div[style*="margin-top: 15px"] button:first-child{
+  border-radius: 10px !important;
+  padding: 10px 14px !important;
+  font-size: 14px !important;
+  border:1px solid rgba(255,255,255,.12) !important;
+  box-shadow: 0 10px 22px rgba(79,140,255,.35) !important;
+}
+
+/* Save button — respect your .save-btn / .saved logic */
+.save-btn{
+  background: linear-gradient(180deg, var(--warn), var(--warn-700)) !important;
+  color:#fff !important;
+  border-radius: 10px !important;
+  padding: 10px 14px !important;
+  font-weight:700 !important;
+  border:1px solid rgba(255,255,255,.12) !important;
+  box-shadow: 0 10px 22px rgba(231,76,60,.28) !important;
+  transition: transform .15s ease, box-shadow .2s ease, background .2s ease !important;
+}
+.save-btn:hover,
+.save-btn:focus-visible{
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(231,76,60,.36) !important;
+  outline:none;
+}
+.save-btn.saved{
+  background: linear-gradient(180deg, var(--good), var(--good-700)) !important;
+  box-shadow: 0 10px 22px rgba(39,174,96,.28) !important;
+}
+
+/* Accessibility */
+a:focus-visible,
+button:focus-visible{ outline:none; box-shadow: 0 0 0 4px rgba(125,161,255,.30); }
+
+/* Small screens */
+@media (max-width: 560px){
+  body{ padding:16px; }
+  #ingredients-input{ width:100%; margin:0 0 10px; }
+  button{ width:100%; margin:0; }
+  .recipe-item{ padding:16px; }
+}

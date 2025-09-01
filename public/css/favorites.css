@@ -1,0 +1,190 @@
+/* ===== Favorites — Unified Pro Theme (drop-in) ===== */
+:root{
+  --bg:#0e1116;
+  --ink:#e9edf3;
+  --muted:#c6cfda;
+  --brand:#4f8cff;
+  --brand-600:#3b6ee0;
+  --brand-700:#315cc0;
+  --danger:#dc3545;
+  --danger-700:#b02a37;
+  --panel: rgba(22,27,36,.82);      /* darker for readability */
+  --panel-weak: rgba(255,255,255,.06);
+  --border: rgba(255,255,255,.12);
+  --radius:16px;
+  --radius-sm:12px;
+  --shadow-md: 0 10px 24px rgba(0,0,0,.25);
+  --shadow-lg: 0 18px 46px rgba(0,0,0,.35);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  color:var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+  background:
+    radial-gradient(1200px 700px at 12% -10%, rgba(79,140,255,.12), transparent 60%),
+    radial-gradient(1000px 600px at 110% 20%, rgba(39,174,96,.10), transparent 60%),
+    url('https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&auto=format&fit=crop&w=1500&q=80');
+  background-size: cover, cover, cover;
+  background-attachment: fixed, fixed, fixed;
+  background-position: center, center, center;
+  padding: 24px;
+}
+
+/* Center the page content like other screens */
+body > .nav-links,
+body > h1,
+#favorites-list{
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* === NAV — pill bar (same style as other pages) === */
+.nav-links{
+  margin: 0 0 18px;
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.05));
+  border:1px solid var(--border);
+  border-radius: 999px;
+  padding: 10px;
+  text-align:center;
+  position: sticky;
+  top: 16px;
+  z-index: 5;
+  box-shadow: var(--shadow-md);
+}
+.nav-links a{
+  color: var(--ink);
+  text-decoration: none;
+  margin: 0 6px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border:1px solid transparent;
+  font-weight:600;
+  letter-spacing:.2px;
+  display:inline-flex;
+  gap:8px;
+  align-items:center;
+  transition: transform .15s ease, background .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.nav-links a:hover,
+.nav-links a:focus-visible{
+  background: rgba(79,140,255,.14);
+  border-color: rgba(125,161,255,.35);
+  box-shadow: 0 0 0 4px rgba(125,161,255,.18);
+  outline:none;
+  transform: translateY(-1px);
+}
+
+/* Title matches other pages */
+h1{
+  margin: 12px 0 10px;
+  font-size: clamp(28px, 3.2vw, 40px);
+  letter-spacing:.3px;
+  color:#f6f8fc;
+}
+h1::after{
+  content:"";
+  display:block;
+  width:80px; height:3px;
+  margin:12px 0 0;
+  border-radius:3px;
+  background: linear-gradient(90deg, var(--brand), #27ae60);
+  opacity:.9;
+}
+
+/* Grid of favorite cards */
+#favorites-list{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px;
+  margin-top: 14px;
+}
+
+/* Card — solid dark glass for readability on busy photo */
+.favorite-item{
+  border:1px solid var(--border);
+  margin:0;
+  padding:18px;
+  background: var(--panel);                         /* darker */
+  backdrop-filter: blur(10px) saturate(120%);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  transition: transform .2s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.favorite-item:hover{
+  transform: translateY(-4px);
+  box-shadow: 0 22px 56px rgba(0,0,0,.42);
+  border-color: rgba(125,161,255,.25);
+}
+.favorite-item h2{
+  margin:0 0 8px;
+  font-size: clamp(18px, 2.2vw, 22px);
+  color:#f4f7fb;
+}
+
+/* Recipe text inside card */
+.favorite-item p{
+  color: var(--muted);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+/* Image */
+img{
+  max-width: 100%;
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin: 10px 0;
+  display:block;
+  filter: saturate(1.05) contrast(1.02);
+  box-shadow: 0 12px 24px rgba(0,0,0,.28);
+}
+
+/* Remove button — modern, consistent */
+.remove-btn{
+  all: unset;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-weight:700;
+  font-size:14px;
+  cursor:pointer;
+  user-select:none;
+  color:#fff !important;
+  background: linear-gradient(180deg, var(--danger), var(--danger-700));
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow: 0 10px 22px rgba(220,53,69,.28);
+  transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+  margin-top: 10px;
+}
+.remove-btn:hover,
+.remove-btn:focus-visible{
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(220,53,69,.38);
+  outline:none;
+}
+
+/* Empty-state text */
+#favorites-list p{
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* Accessibility */
+a:focus-visible,
+button:focus-visible{ outline:none; box-shadow: 0 0 0 4px rgba(125,161,255,.30); }
+
+/* Small screens */
+@media (max-width: 560px){
+  body{ padding:16px; }
+  #favorites-list{ grid-template-columns: 1fr; }
+  .favorite-item{ padding:16px; }
+}
