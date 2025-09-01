@@ -1,0 +1,234 @@
+/* ===== Recipe Details — Unified Pro Theme (drop-in) ===== */
+:root{
+  --bg:#0e1116;
+  --ink:#e9edf3;
+  --muted:#a9b4c2;
+  --brand:#4f8cff;
+  --brand-600:#3b6ee0;
+  --brand-700:#315cc0;
+  --good:#27ae60;
+  --good-700:#1e8f4e;
+  --warn:#e74c3c;
+  --warn-700:#c0392b;
+  --panel: rgba(22,27,36,.82);
+  --panel-soft: rgba(255,255,255,.06);
+  --border: rgba(255,255,255,.12);
+  --radius:16px;
+  --radius-sm:12px;
+  --shadow-md: 0 10px 24px rgba(0,0,0,.25);
+  --shadow-lg: 0 18px 46px rgba(0,0,0,.35);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  color:var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+  /* keep your hero image but veil it with gradients */
+  background:
+    radial-gradient(1200px 700px at 12% -10%, rgba(79,140,255,.12), transparent 60%),
+    radial-gradient(1000px 600px at 110% 20%, rgba(39,174,96,.10), transparent 60%),
+    url('https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&auto=format&fit=crop&w=1500&q=80');
+  background-size: cover, cover, cover;
+  background-attachment: fixed, fixed, fixed;
+  background-position: center, center, center;
+  padding: 24px;
+}
+
+/* Glass container (unifies with other pages) */
+.container{
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  background: linear-gradient(180deg, rgba(20,25,34,.72), rgba(20,25,34,.86));
+  border:1px solid var(--border);
+  padding: 28px;
+  border-radius: var(--radius);
+  max-width: 900px;
+  margin: 0 auto;
+  box-shadow: var(--shadow-lg);
+}
+
+/* NAV — pill bar like other pages */
+.nav-links{
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.05));
+  border:1px solid var(--border);
+  padding:10px;
+  border-radius:999px;
+  margin-bottom:22px;
+  text-align:center;
+  position: sticky;
+  top: 12px;
+  z-index: 5;
+  box-shadow: var(--shadow-md);
+}
+.nav-links a{
+  color: var(--ink);
+  text-decoration:none;
+  margin:0 6px;
+  padding:10px 14px;
+  border-radius:999px;
+  border:1px solid transparent;
+  font-weight:600;
+  letter-spacing:.2px;
+  display:inline-flex;
+  gap:8px;
+  align-items:center;
+  transition: transform .15s ease, background .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.nav-links a:hover,
+.nav-links a:focus-visible{
+  background: rgba(79,140,255,.14);
+  border-color: rgba(125,161,255,.35);
+  box-shadow: 0 0 0 4px rgba(125,161,255,.18);
+  outline:none;
+  transform: translateY(-1px);
+}
+
+/* Title */
+.recipe-title{
+  color:#f6f8fc;
+  font-size: clamp(26px, 3vw, 40px);
+  margin: 10px 0 6px;
+  text-align:center;
+}
+.recipe-title::after{
+  content:"";
+  display:block;
+  width:80px; height:3px;
+  margin:12px auto 0;
+  border-radius:3px;
+  background: linear-gradient(90deg, var(--brand), var(--good));
+  opacity:.9;
+}
+
+/* Image */
+.recipe-image{
+  width:100%;
+  max-width: 720px;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 14px;
+  margin: 8px auto 16px;
+  display:block;
+  box-shadow: 0 14px 30px rgba(0,0,0,.35);
+  filter: saturate(1.05) contrast(1.02);
+}
+
+/* Meta stats row */
+.recipe-meta{
+  display:flex;
+  justify-content: center;
+  gap: 18px;
+  background: var(--panel-soft);
+  padding: 14px;
+  border-radius: 12px;
+  margin: 16px 0 18px;
+  border:1px solid var(--border);
+}
+.meta-item{ text-align:center; min-width:140px; }
+.meta-value{
+  font-size: 20px;
+  font-weight: 800;
+  color:#fff;
+}
+
+/* Content blocks */
+.summary,
+.ingredients,
+.instructions{
+  background: var(--panel);
+  border:1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin: 18px 0;
+  box-shadow: var(--shadow-md);
+}
+.summary h3,
+.ingredients h3,
+.instructions h3{
+  margin:0 0 10px;
+  font-size: 18px;
+  color:#f4f7fb;
+  display:flex; align-items:center; gap:8px;
+}
+.summary{ border-left: 4px solid var(--brand); }
+.ingredients{ border-left: 4px solid var(--good); }
+.instructions{ border-left: 4px solid #e67e22; }
+
+.summary > div,
+.instructions > div,
+.ingredients li,
+.ingredients p{
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.ingredients ul{
+  list-style: none;
+  padding:0; margin:0;
+}
+.ingredients li{
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.ingredients li::before{
+  content:"•";
+  color: var(--good);
+  margin-right:8px;
+}
+
+/* Save button — keeps your logic/classes, just elevates visuals */
+.save-btn{
+  background: linear-gradient(180deg, var(--warn), var(--warn-700));
+  color: #fff;
+  padding: 12px 30px;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 16px;
+  display: block;
+  margin: 26px auto 8px;
+  box-shadow: 0 12px 26px rgba(231,76,60,.32);
+  transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+}
+.save-btn:hover,
+.save-btn:focus-visible{
+  background: linear-gradient(180deg, var(--warn-700), #a83223);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px rgba(231,76,60,.42);
+  outline:none;
+}
+.save-btn.saved{
+  background: linear-gradient(180deg, var(--good), var(--good-700));
+  box-shadow: 0 12px 26px rgba(39,174,96,.32);
+}
+
+/* Loading & error */
+.loading{
+  text-align:center;
+  font-size: 1.1em;
+  color: var(--muted);
+  margin: 40px 0;
+}
+.error{
+  background: linear-gradient(180deg, #e74c3c, #c0392b);
+  color:#fff;
+  padding: 16px;
+  border-radius: 12px;
+  text-align:center;
+  margin: 18px 0;
+  box-shadow: 0 10px 22px rgba(231,76,60,.28);
+}
+
+/* Accessibility */
+a:focus-visible,
+button:focus-visible{ outline:none; box-shadow: 0 0 0 4px rgba(125,161,255,.30); }
+
+/* Small screens */
+@media (max-width: 560px){
+  body{ padding:16px; }
+  .container{ padding:18px; }
+  .recipe-meta{ flex-wrap:wrap; gap:10px; }
+  .meta-item{ min-width:120px; }
+}
