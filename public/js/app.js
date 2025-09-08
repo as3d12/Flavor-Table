@@ -1,27 +1,64 @@
-// Favorites functionality
-function saveToFavorites(recipe) {
-    let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
-    
-    // Check if already saved
-    const exists = favorites.find(fav => fav.id === recipe.id);
-    if (!exists) {
-        favorites.push(recipe);
-        localStorage.setItem('favorites', JSON.stringify(favorites));
-        alert('Recipe saved to favorites!');
-    } else {
-        alert('Recipe already in favorites!');
+async function saveToFavorites(recipe) {
+    try {
+        const response = await fetch('/api/favorites', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                id: recipe.id,
+                title: recipe.title,
+                image: recipe.image || '',
+                instructions: recipe.instructions || '',
+                ingredients: recipe.ingredients || recipe.usedIngredients || [],
+                readyin: recipe.readyInMinutes || 0
+            })
+        });
+
+        const data = await response.json();
+        
+        if (response.ok) {
+            alert('Recipe saved to favorites!');
+            return true;
+        } else {
+            alert(data.error || 'Failed to save recipe');
+            return false;
+        }
+    } catch (error) {
+        console.error('Error saving to favorites:', error);
+        alert('Error saving to favorites');
+        return false;
     }
 }
 
-function removeFromFavorites(recipeId) {
-    let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
-    favorites = favorites.filter(fav => fav.id !== recipeId);
-    localStorage.setItem('favorites', JSON.stringify(favorites));
+async function removeFromFavorites(recipeId) {
+    try {
+        const response = await fetch(`/api/favorites/${recipeId}`, {
+            method: 'DELETE'
+        });
+
+        if (response.ok) {
+            return true;
+        } else {
+            const data = await response.json();
+            console.error('Error removing from favorites:', data.error);
+            return false;
+        }
+    } catch (error) {
+        console.error('Error removing from favorites:', error);
+        return false;
+    }
 }
 
-function isInFavorites(recipeId) {
-    const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
-    return favorites.some(fav => fav.id === recipeId);
+async function isInFavorites(recipeId) {
+    try {
+        const response = await fetch(`/api/favorites/check/${recipeId}`);
+        const data = await response.json();
+        return data.isInFavorites;
+    } catch (error) {
+        console.error('Error checking favorites:', error);
+        return false;
+    }
 }
 
 // Random Recipes Page
@@ -38,6 +75,9 @@ async function getRandomRecipe() {
 
         if (data && data.recipes && data.recipes.length > 0) {
             const recipe = data.recipes[0];
+            
+            // Check if already in favorites
+            const inFavorites = await isInFavorites(recipe.id);
             
             const div = document.createElement('div');
             div.classList.add('random-recipe');
@@ -66,10 +106,10 @@ async function getRandomRecipe() {
                         View Details
                     </button>
                     
-                    <button class="save-btn ${isInFavorites(recipe.id) ? 'saved' : ''}" 
+                    <button class="save-btn ${inFavorites ? 'saved' : ''}" 
                             onclick="saveRandomRecipe(${recipe.id})"
                             style="padding: 10px 20px; font-size: 14px;">
-                        ${isInFavorites(recipe.id) ? 'Saved ✓' : 'Save to Favorites'}
+                        ${inFavorites ? 'Saved ✓' : 'Save to Favorites'}
                     </button>
                 </div>
             `;
@@ -81,7 +121,8 @@ async function getRandomRecipe() {
                 image: recipe.image || '',
                 instructions: recipe.instructions || '',
                 readyInMinutes: recipe.readyInMinutes || 0,
-                servings: recipe.servings || 0
+                servings: recipe.servings || 0,
+                ingredients: recipe.extendedIngredients ? recipe.extendedIngredients.map(ing => ing.original) : []
             };
             
             randomRecipesDiv.appendChild(div);
@@ -93,16 +134,18 @@ async function getRandomRecipe() {
     }
 }
 
-function saveRandomRecipe(recipeId) {
+async function saveRandomRecipe(recipeId) {
     const recipeDiv = document.querySelector('.random-recipe');
     const recipe = recipeDiv.recipeData;
     
-    saveToFavorites(recipe);
+    const success = await saveToFavorites(recipe);
     
-    // Update button
-    const button = recipeDiv.querySelector('.save-btn');
-    button.textContent = 'Saved ✓';
-    button.classList.add('saved');
+    if (success) {
+        // Update button
+        const button = recipeDiv.querySelector('.save-btn');
+        button.textContent = 'Saved ✓';
+        button.classList.add('saved');
+    }
 }
 
 // Home Page (Flavor Table)
@@ -118,7 +161,12 @@ async function fetchFlavorData() {
         flavorTable.innerHTML = '';
         const recipes = data.results || [];
         
-        recipes.forEach((item, index) => {
+        for (let i = 0; i < recipes.length; i++) {
+            const item = recipes[i];
+            
+            // Check if already in favorites
+            const inFavorites = await isInFavorites(item.id);
+            
             const div = document.createElement('div');
             div.classList.add('flavor-item');
             div.innerHTML = `
@@ -132,10 +180,10 @@ async function fetchFlavorData() {
                         View Details
                     </button>
                     
-                    <button class="save-btn ${isInFavorites(item.id) ? 'saved' : ''}" 
-                            onclick="saveFlavorItem(${index})"
+                    <button class="save-btn ${inFavorites ? 'saved' : ''}" 
+                            onclick="saveFlavorItem(${i})"
                             style="font-size: 14px;">
-                        ${isInFavorites(item.id) ? 'Saved ✓' : 'Save to Favorites'}
+                        ${inFavorites ? 'Saved ✓' : 'Save to Favorites'}
                     </button>
                 </div>
             `;
@@ -148,7 +196,7 @@ async function fetchFlavorData() {
             };
             
             flavorTable.appendChild(div);
-        });
+        }
 
     } catch (error) {
         console.error('Error fetching flavor data:', error);
@@ -156,16 +204,18 @@ async function fetchFlavorData() {
     }
 }
 
-function saveFlavorItem(index) {
+async function saveFlavorItem(index) {
     const recipeDiv = document.querySelectorAll('.flavor-item')[index];
     const recipe = recipeDiv.recipeData;
     
-    saveToFavorites(recipe);
+    const success = await saveToFavorites(recipe);
     
-    // Update button
-    const button = recipeDiv.querySelector('.save-btn');
-    button.textContent = 'Saved ✓';
-    button.classList.add('saved');
+    if (success) {
+        // Update button
+        const button = recipeDiv.querySelector('.save-btn');
+        button.textContent = 'Saved ✓';
+        button.classList.add('saved');
+    }
 }
 
 // Search Page
@@ -194,8 +244,12 @@ async function searchRecipes() {
             return;
         }
 
-        data.forEach((recipe, index) => {
-            const recipeId = recipe.id || Date.now() + index;
+        for (let i = 0; i < data.length; i++) {
+            const recipe = data[i];
+            const recipeId = recipe.id || Date.now() + i;
+            
+            // Check if already in favorites
+            const inFavorites = await isInFavorites(recipeId);
             
             const div = document.createElement('div');
             div.classList.add('recipe-item');
@@ -221,10 +275,10 @@ async function searchRecipes() {
                         View Details
                     </button>
                     
-                    <button class="save-btn ${isInFavorites(recipeId) ? 'saved' : ''}" 
-                            onclick="saveSearchRecipe(${index})"
+                    <button class="save-btn ${inFavorites ? 'saved' : ''}" 
+                            onclick="saveSearchRecipe(${i})"
                             style="font-size: 14px;">
-                        ${isInFavorites(recipeId) ? 'Saved ✓' : 'Save to Favorites'}
+                        ${inFavorites ? 'Saved ✓' : 'Save to Favorites'}
                     </button>
                 </div>
             `;
@@ -235,11 +289,12 @@ async function searchRecipes() {
                 title: recipe.title,
                 image: recipe.image || '',
                 usedIngredients: recipe.usedIngredients,
-                missedIngredients: recipe.missedIngredients
+                missedIngredients: recipe.missedIngredients,
+                ingredients: [...recipe.usedIngredients, ...recipe.missedIngredients]
             };
             
             searchResults.appendChild(div);
-        });
+        }
 
     } catch (error) {
         console.error('Error searching recipes:', error);
@@ -247,16 +302,18 @@ async function searchRecipes() {
     }
 }
 
-function saveSearchRecipe(index) {
+async function saveSearchRecipe(index) {
     const recipeDiv = document.querySelectorAll('.recipe-item')[index];
     const recipe = recipeDiv.recipeData;
     
-    saveToFavorites(recipe);
+    const success = await saveToFavorites(recipe);
     
-    // Update button
-    const button = recipeDiv.querySelector('.save-btn');
-    button.textContent = 'Saved ✓';
-    button.classList.add('saved');
+    if (success) {
+        // Update button
+        const button = recipeDiv.querySelector('.save-btn');
+        button.textContent = 'Saved ✓';
+        button.classList.add('saved');
+    }
 }
 
 // Event listeners and initialization

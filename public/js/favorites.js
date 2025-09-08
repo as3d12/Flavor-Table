@@ -1,33 +1,109 @@
-function loadFavorites() {
+async function loadFavorites() {
     const favoritesList = document.getElementById('favorites-list');
-    const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+    
+    try {
+        const response = await fetch('/api/favorites');
+        const favorites = await response.json();
+        
+        if (!response.ok) {
+            throw new Error('Failed to fetch favorites');
+        }
+        
+        if (favorites.length === 0) {
+            favoritesList.innerHTML = `
+                <div class="empty-state">
+                    <h3>No favorite recipes yet! 🍽️</h3>
+                    <p>Start exploring and save recipes you love.</p>
+                    <a href="/" class="btn btn-primary" style="margin-top: 20px;">Explore Recipes</a>
+                </div>
+            `;
+            return;
+        }
+        
+        favoritesList.innerHTML = '';
+        
+        favorites.forEach(recipe => {
+            const div = document.createElement('div');
+            div.classList.add('favorite-item');
+            
+            // Parse ingredients if it's stored as JSON string
+            let ingredientsHtml = '';
+            if (recipe.ingredients) {
+                try {
+                    const ingredients = typeof recipe.ingredients === 'string' 
+                        ? JSON.parse(recipe.ingredients) 
+                        : recipe.ingredients;
+                    
+                    if (Array.isArray(ingredients) && ingredients.length > 0) {
+                        ingredientsHtml = `
+                            <div class="ingredients">
+                                <h4>Ingredients:</h4>
+                                <ul>
+                                    ${ingredients.map(ing => `<li>${ing}</li>`).join('')}
+                                </ul>
+                            </div>
+                        `;
+                    }
+                } catch (e) {
+                    console.error('Error parsing ingredients:', e);
+                }
+            }
+            
+            div.innerHTML = `
+                <h2>${recipe.title}</h2>
+                ${recipe.image ? `<img src="${recipe.image}" alt="${recipe.title}" onerror="this.style.display='none'" />` : ''}
+                ${recipe.instructions ? `<div class="instructions"><h4>Instructions:</h4><p>${recipe.instructions}</p></div>` : ''}
+                ${ingredientsHtml}
+                ${recipe.readyin && recipe.readyin > 0 ? `<p class="ready-time">⏱️ Ready in: ${recipe.readyin} minutes</p>` : ''}
+                <div class="actions">
+                    <button onclick="window.open('/recipes/${recipe.id}', '_blank')" class="btn btn-primary">
+                        👁️ View Details
+                    </button>
+                    <a href="/update-recipe?id=${recipe.id}" class="btn btn-warning">
+                        ✏️ Update
+                    </a>
+                    <button class="btn btn-danger" onclick="removeFavorite(${recipe.id})">
+                        🗑️ Remove
+                    </button>
+                </div>
+            `;
+            favoritesList.appendChild(div);
+        });
+        
+    } catch (error) {
+        console.error('Error loading favorites:', error);
+        favoritesList.innerHTML = `
+            <div class="error">
+                <h3>Error loading favorites</h3>
+                <p>Please try again later.</p>
+                <button onclick="loadFavorites()" class="btn btn-primary" style="margin-top: 10px;">Retry</button>
+            </div>
+        `;
+    }
+}
 
-    if (favorites.length === 0) {
-        favoritesList.innerHTML = '<p>No favorite recipes saved yet.</p>';
+async function removeFavorite(recipeId) {
+    if (!confirm('Are you sure you want to remove this recipe from favorites?')) {
         return;
     }
 
-    favoritesList.innerHTML = '';
-    favorites.forEach(recipe => {
-        const div = document.createElement('div');
-        div.classList.add('favorite-item');
-        div.innerHTML = `
-                    <h2>${recipe.title}</h2>
-                    ${recipe.image ? `<img src="${recipe.image}" alt="${recipe.title}" />` : ''}
-                    ${recipe.instructions ? `<p><strong>Instructions:</strong> ${recipe.instructions}</p>` : ''}
-                    ${recipe.readyInMinutes ? `<p><strong>Ready in:</strong> ${recipe.readyInMinutes} minutes</p>` : ''}
-                    
-                    <button class="remove-btn" onclick="removeFavorite(${recipe.id})">Remove</button>
-                `;
-        favoritesList.appendChild(div);
-    });
+    try {
+        const response = await fetch(`/api/favorites/${recipeId}`, {
+            method: 'DELETE'
+        });
+        
+        if (response.ok) {
+            alert('Recipe removed from favorites!');
+            loadFavorites(); // Reload the list
+        } else {
+            const data = await response.json();
+            alert(data.error || 'Failed to remove recipe from favorites');
+        }
+    } catch (error) {
+        console.error('Error removing favorite:', error);
+        alert('Error removing recipe from favorites');
+    }
 }
 
-function removeFavorite(recipeId) {
-    let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
-    favorites = favorites.filter(fav => fav.id !== recipeId);
-    localStorage.setItem('favorites', JSON.stringify(favorites));
-    loadFavorites(); // Reload the list
-}
-
+// Load favorites when page loads
 loadFavorites();
