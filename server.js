@@ -40,39 +40,11 @@ const authRouter = require('./routes/auth');
 app.use('/auth', authRouter);
 
 const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+});
 
-pool.connect()
-  .then(() => {
-    console.log('Connected to the database');
-  })
-  .catch(err => {
-    console.error('Database connection error:', err);
-  });
 
-pool
-  .connect()
-  .then((client) => {
-    return client
-      .query("SELECT current_database(), current_user")
-      .then((res) => {
-        client.release();
-
-        const dbName = res.rows[0].current_database;
-        const dbUser = res.rows[0].current_user;
-
-        console.log(
-          `Connected to PostgreSQL as user '${dbUser}' on database '${dbName}'`
-        );
-
-        console.log(`App listening on port http://localhost:${PORT}`);
-      });
-  })
-  .then(() => {
-    app.listen(PORT);
-  })
-  .catch((err) => {
-    console.error("Could not connect to database:", err);
-  });
 
 app.use((req, res) => {
   res.status(404).send('Something went wrong!<a href="/get"> Go Back</a>');
