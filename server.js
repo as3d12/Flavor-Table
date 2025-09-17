@@ -36,6 +36,9 @@ app.use('/recipes', recipeDetailsRouter);
 const favoritesRouter = require('./routes/favorites');
 app.use('', favoritesRouter);
 
+const authRouter = require('./routes/auth');
+app.use('/auth', authRouter);
+
 const PORT = process.env.PORT || 3000;
 
 pool.connect()
